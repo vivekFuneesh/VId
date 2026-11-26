@@ -53,6 +53,8 @@ public class VIdState {
 	private Map<String, Integer> reverseSymbolTableMapping;
 	private Map<Integer, String> finalSymbolTable;
 	private Map<String, Integer> assemblingOrder;
+	
+	private SynchronizingObject synchronizingObject;
 
 	private TimerState timerState;
 

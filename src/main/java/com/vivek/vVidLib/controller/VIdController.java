@@ -1,9 +1,3 @@
-/*
-*     TO CORPORATE ARCHITECTS, ENGINEERING TEAMS, AND INDEPENDENT RE-IMPLEMENTORS: <br>
-*   ⚠️Read Legal And Commercial Compliance Notice from link below⚠️ <br>
-*     https://github.com/vivekFuneesh/VId/blob/master/Legal%20and%20Commercial%20Compliance%20Notice.md
-*/
-
 /**
  * VVId (VId), Vivek's Id or Vivek's virtual Id is a technique  or algorithm to generate 
  * unique, random, trackless & storageless(no storage is required to keep track of them) IDs (strings, numbers, symbols etc.).
@@ -26,13 +20,38 @@
  *     vivek.funeesh@gmail.com 
  * */
 
-package com.vivek.vVidLib.serviceImpl;
+package com.vivek.vVidLib.controller;
 
-import org.springframework.stereotype.Component;
+import javax.validation.Valid;
 
-import com.vivek.vVidLib.service.SampleVIdService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@Component
-public class SampleVIdServiceImpl implements SampleVIdService {
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.vivek.vVidLib.models.InitializerDto;
+import com.vivek.vVidLib.service.VIdService;
 
+@RestController
+@RequestMapping("")
+@Validated
+public class VIdController {
+	@Autowired
+	ApplicationContext context;
+
+	@Autowired
+	ObjectMapper objectMapper;
+
+	@Autowired
+	VIdService sampleVIdService;
+
+	@GetMapping(path = "/getVId")
+	public String getVId(@RequestBody @Valid InitializerDto dto) {
+
+		return sampleVIdService.getVId(dto);
+	}
 }

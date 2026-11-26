@@ -22,8 +22,13 @@
 
 package com.vivek.vVidLib;
 
+import org.modelmapper.ModelMapper;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.vivek.vVidLib.models.VId;
 
 @SpringBootApplication
 public class VVidLibApplication {
@@ -32,4 +37,20 @@ public class VVidLibApplication {
 		SpringApplication.run(VVidLibApplication.class, args);
 	}
 
+	
+	@Bean
+	public ObjectMapper getObjectMapper() {
+		return new ObjectMapper();
+	}
+
+	@Bean
+	public ModelMapper getModelMapper() {	
+		return new ModelMapper();
+	}
+	
+	@Bean 
+	public VId getVId() {
+		return new VId();
+	}
+	
 }

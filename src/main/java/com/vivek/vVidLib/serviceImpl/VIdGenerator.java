@@ -36,7 +36,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 import org.springframework.web.context.annotation.RequestScope;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -56,6 +58,9 @@ import com.vivek.vVidLib.models.VId;
 import com.vivek.vVidLib.models.VIdState;
 import com.vivek.vVidLib.repository.VIdStateRepo;
 import com.vivek.vVidLib.utility.VIdUtility;
+
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * Questions::
@@ -136,8 +141,7 @@ import com.vivek.vVidLib.utility.VIdUtility;
  * length to determine length increment or (check if required) both!
  */
 
-@Component
-@RequestScope
+@Service
 public class VIdGenerator {
 
 	@Autowired
@@ -152,23 +156,18 @@ public class VIdGenerator {
 	@Autowired(required = false)
 	MongoClient client;
 
-	ModelMapper mm = new ModelMapper();
+	@Autowired
+	ModelMapper mm;
 
 	volatile VIdState state;
 
-	volatile VId currentVId;
 
+	@Getter
+	@Setter
 	private int numberOfDatabaseCalls;
 
-	public int getNumberOfDatabaseCalls() {
-		return this.numberOfDatabaseCalls;
-	}
-
-	public void checkAndLoad() {
-		if(currentVId!=null)
-		{
-			return;
-		}
+	public void checkAndLoad(VId currentVId) {
+		
 		System.out.println("Inside checkAndLoad");
 		state = vIdStateRepo.findAll().stream().findFirst().orElse(null);
 
@@ -193,9 +192,6 @@ public class VIdGenerator {
 //					"\nsequencer="+currentVId.getSequencer().getIdentitySymbol()+
 //					"\nrandomizer="+currentVId.getRandomizer().getIdentitySymbol());
 //			 putting default value for the time being..
-			SynchronizingObject synchronizingObject = new SynchronizingObject();
-			synchronizingObject.setId("default-ID");
-			currentVId.getTimer().setSynchronizingObject(synchronizingObject);
 
 			waitBeforeProceeding(currentVId);
 		}
@@ -218,8 +214,8 @@ public class VIdGenerator {
 		if (waitTime > 0) {
 			System.out.println("Waiting Time  after loader: in ms = " + waitTime);
 			try {
-				synchronized (currVId.getTimer().getSynchronizingObject()) {
-					currVId.getTimer().getSynchronizingObject().wait(waitTime);
+				synchronized (currVId) {
+					currVId.wait(waitTime);
 				}
 			} catch (InterruptedException e) {
 				// TODO Auto-generated catch block
@@ -229,9 +225,9 @@ public class VIdGenerator {
 		}
 	}
 
-	public VId getNext(InitializerDto dto) {
+	public VId getNext(InitializerDto dto, VId currentVId) {
 		VId oldVId = currentVId;
-		currentVId = getNext(oldVId, dto);
+		currentVId = processNext(oldVId, dto);
 
 		if (dto.getProfilesBasedOnkKey() == KeyChoice.PROFILES_WITH_KEY
 				&& (oldVId == null || currentVId.getVid().length() > oldVId.getVid().length())) {
@@ -265,7 +261,7 @@ public class VIdGenerator {
 	 * if oldVId is null-> defaultInitialize currVId else load(deep-copy into
 	 * currVId) and process currVId.
 	 */
-	public VId getNext(VId oldVId, InitializerDto dto) {
+	public VId processNext(VId oldVId, InitializerDto dto) {
 
 		VId currVId;
 

@@ -39,6 +39,9 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.annotation.DirtiesContext.MethodMode;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vivek.vVidLib.models.InitializerDto;
@@ -46,7 +49,9 @@ import com.vivek.vVidLib.models.KeyChoice;
 import com.vivek.vVidLib.models.SequencerChoice;
 import com.vivek.vVidLib.models.ShufflingChoice;
 import com.vivek.vVidLib.repository.VIdStateRepo;
-import com.vivek.vVidLib.service.SampleVIdService;
+import com.vivek.vVidLib.service.VIdService;
+import com.vivek.vVidLib.serviceImpl.VIdGenerator;
+import com.vivek.vVidLib.serviceImpl.VIdServiceImpl;
 import com.vivek.vVidLib.utility.Uniqueness_Check_Program;
 
 @SpringBootTest
@@ -54,7 +59,7 @@ import com.vivek.vVidLib.utility.Uniqueness_Check_Program;
 class VVidLibApplicationTests {
 
 	@Autowired
-	SampleVIdService sampleService;
+	VIdService sampleService;
 
 	InitializerDto dto;
 
@@ -62,17 +67,15 @@ class VVidLibApplicationTests {
 	VIdStateRepo repo;
 
 	@Autowired
-	ApplicationContext context;
-
-	@Autowired
-	ObjectMapper om;
-
+	VIdGenerator vIdGenerator;
+	
 	@Test
 	void contextLoads() {
 	}
 
 	@BeforeEach
 	void initialize() {
+		
 		dto = new InitializerDto();
 		// F
 		dto.setSequencerChoice(SequencerChoice.FAST);
@@ -98,11 +101,13 @@ class VVidLibApplicationTests {
 	@Test
 	@Order(1)
 	void testSF2P() {
+		((VIdServiceImpl)sampleService).setVId(null);
 		repo.deleteAll();
+		vIdGenerator.setNumberOfDatabaseCalls(0);
 		dto.setSaveIntoFile("SF2P");
 		dto.setSequencerChoice(SequencerChoice.SLOW);
 		dto.setVIdCountToGenerate(2000);
-		assertThat(sampleService.getVId(dto, context, om)).isNotNull();
+		assertThat(sampleService.getVId(dto)).isNotNull();
 
 		Uniqueness_Check_Program.main(new String[] { "SF2P_2000.txt" });
 	}
@@ -111,13 +116,15 @@ class VVidLibApplicationTests {
 	@Order(2)
 	void testSF2Fi() {
 		repo.deleteAll();
+		((VIdServiceImpl)sampleService).setVId(null);
+		vIdGenerator.setNumberOfDatabaseCalls(0);
 
 		dto.setSaveIntoFile("SF2Fi");
 		dto.setSequencerChoice(SequencerChoice.SLOW);
 		dto.setShufflingChoiceInAssembly(ShufflingChoice.FIXED_POSITIONS);
 
 		dto.setVIdCountToGenerate(2000);
-		assertThat(sampleService.getVId(dto, context, om)).isNotNull();
+		assertThat(sampleService.getVId(dto)).isNotNull();
 		Uniqueness_Check_Program.main(new String[] { "SF2Fi_2000.txt" });
 	}
 
@@ -128,7 +135,7 @@ class VVidLibApplicationTests {
 		dto.setSaveIntoFile("SF2Fi");
 
 		dto.setVIdCountToGenerate(2000);
-		assertThat(sampleService.getVId(dto, context, om)).isNotNull();
+		assertThat(sampleService.getVId(dto)).isNotNull();
 		Uniqueness_Check_Program.main(new String[] { "SF2Fi_2000.txt" });
 	}
 
@@ -136,13 +143,15 @@ class VVidLibApplicationTests {
 	@Order(4)
 	void testFF2Fi() {
 		repo.deleteAll();
+		((VIdServiceImpl)sampleService).setVId(null);
+		vIdGenerator.setNumberOfDatabaseCalls(0);
 		dto.setSaveIntoFile("FF2Fi");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 		dto.setRandomizerShufflingChoice(ShufflingChoice.RANDOM_PLACE_MAPPINGS);
 		dto.setShufflingChoiceInAssembly(ShufflingChoice.FIXED_POSITIONS);
 
 		dto.setVIdCountToGenerate(2000);
-		assertThat(sampleService.getVId(dto, context, om)).isNotNull();
+		assertThat(sampleService.getVId(dto)).isNotNull();
 		Uniqueness_Check_Program.main(new String[] { "FF2Fi_2000.txt" });
 	}
 
@@ -150,12 +159,14 @@ class VVidLibApplicationTests {
 	@Order(5)
 	void testFF2P() {
 		repo.deleteAll();
+		((VIdServiceImpl)sampleService).setVId(null);
+		vIdGenerator.setNumberOfDatabaseCalls(0);
 		dto.setSaveIntoFile("FF2P");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 		dto.setShufflingChoiceInAssembly(ShufflingChoice.RANDOM_PLACE_MAPPINGS);
 
 		dto.setVIdCountToGenerate(2000);
-		assertThat(sampleService.getVId(dto, context, om)).isNotNull();
+		assertThat(sampleService.getVId(dto)).isNotNull();
 		Uniqueness_Check_Program.main(new String[] { "FF2P_2000.txt" });
 	}
 
@@ -163,6 +174,8 @@ class VVidLibApplicationTests {
 	@Order(6)
 	void testSP1Fi() {
 		repo.deleteAll();
+		((VIdServiceImpl)sampleService).setVId(null);
+		vIdGenerator.setNumberOfDatabaseCalls(0);
 		dto.setSaveIntoFile("SP1Fi");
 		dto.setSequencerChoice(SequencerChoice.SLOW);
 //		dto.setAssemblingChoice(AssemblingChoice.MIX_ONLY_TIMER_SEQUENCER);
@@ -173,7 +186,7 @@ class VVidLibApplicationTests {
 		dto.setShufflingChoiceInAssembly(ShufflingChoice.FIXED_POSITIONS);
 
 		dto.setVIdCountToGenerate(2000);
-		assertThat(sampleService.getVId(dto, context, om)).isNotNull();
+		assertThat(sampleService.getVId(dto)).isNotNull();
 		Uniqueness_Check_Program.main(new String[] { "SP1Fi_2000.txt" });
 	}
 
@@ -181,6 +194,8 @@ class VVidLibApplicationTests {
 	@Order(7)
 	void testSP1P() {
 		repo.deleteAll();
+		((VIdServiceImpl)sampleService).setVId(null);
+		vIdGenerator.setNumberOfDatabaseCalls(0);
 		dto.setSaveIntoFile("SP1P");
 		dto.setSequencerChoice(SequencerChoice.SLOW);
 		// dto.setAssemblingChoice(AssemblingChoice.MIX_ONLY_TIMER_SEQUENCER);
@@ -190,7 +205,7 @@ class VVidLibApplicationTests {
 //		dto.setMixTimerInAssembly(true);
 
 		dto.setVIdCountToGenerate(2000);
-		assertThat(sampleService.getVId(dto, context, om)).isNotNull();
+		assertThat(sampleService.getVId(dto)).isNotNull();
 		Uniqueness_Check_Program.main(new String[] { "SP1P_2000.txt" });
 	}
 
@@ -198,6 +213,8 @@ class VVidLibApplicationTests {
 	@Order(8)
 	void testFP1P() {
 		repo.deleteAll();
+		((VIdServiceImpl)sampleService).setVId(null);
+		vIdGenerator.setNumberOfDatabaseCalls(0);
 		dto.setSaveIntoFile("FP1P");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 //		dto.setAssemblingChoice(AssemblingChoice.MIX_ONLY_TIMER_SEQUENCER);
@@ -209,7 +226,7 @@ class VVidLibApplicationTests {
 
 		dto.setTimerShufflingChoice(ShufflingChoice.RANDOM_PLACE_MAPPINGS);
 		dto.setVIdCountToGenerate(2000);
-		assertThat(sampleService.getVId(dto, context, om)).isNotNull();
+		assertThat(sampleService.getVId(dto)).isNotNull();
 		Uniqueness_Check_Program.main(new String[] { "FP1P_2000.txt" });
 	}
 
@@ -219,7 +236,7 @@ class VVidLibApplicationTests {
 
 		dto.setSaveIntoFile("FP1P");
 		dto.setVIdCountToGenerate(2000);
-		assertThat(sampleService.getVId(dto, context, om)).isNotNull();
+		assertThat(sampleService.getVId(dto)).isNotNull();
 		Uniqueness_Check_Program.main(new String[] { "FP1P_2000.txt" });
 	}
 
@@ -227,6 +244,8 @@ class VVidLibApplicationTests {
 	@Order(10)
 	void testFP1Fi() {
 		repo.deleteAll();
+		((VIdServiceImpl)sampleService).setVId(null);
+		vIdGenerator.setNumberOfDatabaseCalls(0);
 		dto.setSaveIntoFile("FP1Fi");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 //		dto.setAssemblingChoice(AssemblingChoice.MIX_ONLY_TIMER_SEQUENCER);
@@ -238,7 +257,7 @@ class VVidLibApplicationTests {
 
 		dto.setSequencerShufflingChoice(ShufflingChoice.FIXED_POSITIONS);
 		dto.setVIdCountToGenerate(2000);
-		assertThat(sampleService.getVId(dto, context, om)).isNotNull();
+		assertThat(sampleService.getVId(dto)).isNotNull();
 		Uniqueness_Check_Program.main(new String[] { "FP1Fi_2000.txt" });
 	}
 
@@ -248,7 +267,7 @@ class VVidLibApplicationTests {
 		dto.setSaveIntoFile("FP1Fi");
 
 		dto.setVIdCountToGenerate(2000);
-		assertThat(sampleService.getVId(dto, context, om)).isNotNull();
+		assertThat(sampleService.getVId(dto)).isNotNull();
 		Uniqueness_Check_Program.main(new String[] { "FP1Fi_2000.txt" });
 	}
 
@@ -256,6 +275,8 @@ class VVidLibApplicationTests {
 	@Order(12)
 	void testFP0() {
 		repo.deleteAll();
+		((VIdServiceImpl)sampleService).setVId(null);
+		vIdGenerator.setNumberOfDatabaseCalls(0);
 		dto.setSaveIntoFile("FP0");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 //		dto.setAssemblingChoice(AssemblingChoice.NO_MIXING);
@@ -270,7 +291,7 @@ class VVidLibApplicationTests {
 		dto.setRandomizerShufflingChoice(ShufflingChoice.RANDOM_PLACE_MAPPINGS);
 
 		dto.setVIdCountToGenerate(2000);
-		assertThat(sampleService.getVId(dto, context, om)).isNotNull();
+		assertThat(sampleService.getVId(dto)).isNotNull();
 		Uniqueness_Check_Program.main(new String[] { "FP0_2000.txt" });
 	}
 
@@ -279,7 +300,7 @@ class VVidLibApplicationTests {
 	void testFP0_2Nd_Call() {
 		dto.setSaveIntoFile("FP0");
 		dto.setVIdCountToGenerate(2000);
-		assertThat(sampleService.getVId(dto, context, om)).isNotNull();
+		assertThat(sampleService.getVId(dto)).isNotNull();
 		Uniqueness_Check_Program.main(new String[] { "FP0_2000.txt" });
 	}
 
@@ -287,6 +308,8 @@ class VVidLibApplicationTests {
 	@Order(14)
 	void testSP0() {
 		repo.deleteAll();
+		((VIdServiceImpl)sampleService).setVId(null);
+		vIdGenerator.setNumberOfDatabaseCalls(0);
 		dto.setSaveIntoFile("SP0");
 		dto.setSequencerChoice(SequencerChoice.SLOW);
 		// dto.setAssemblingChoice(AssemblingChoice.NO_MIXING);
@@ -300,7 +323,7 @@ class VVidLibApplicationTests {
 		dto.setTimerShufflingChoice(ShufflingChoice.RANDOM_PLACE_MAPPINGS);
 		dto.setRandomizerShufflingChoice(ShufflingChoice.RANDOM_PLACE_MAPPINGS);
 		dto.setVIdCountToGenerate(2000);
-		assertThat(sampleService.getVId(dto, context, om)).isNotNull();
+		assertThat(sampleService.getVId(dto)).isNotNull();
 		Uniqueness_Check_Program.main(new String[] { "SP0_2000.txt" });
 	}
 
@@ -309,14 +332,19 @@ class VVidLibApplicationTests {
 	void testSP0_2Nd_Call() {
 		dto.setSaveIntoFile("SP0");
 		dto.setVIdCountToGenerate(2000);
-		assertThat(sampleService.getVId(dto, context, om)).isNotNull();
+		assertThat(sampleService.getVId(dto)).isNotNull();
 		Uniqueness_Check_Program.main(new String[] { "SP0_2000.txt" });
 	}
 
+	/**
+	 * Modify initial number of symbols in these tests for timer to go for maximum length.
+	 * */
 	@Test
 	@Order(16)
 	void test_MaxLenT_FFi2P_Precision_0_BaseTime_0_Max_Length_Timer() {
 		repo.deleteAll();
+		((VIdServiceImpl)sampleService).setVId(null);
+		vIdGenerator.setNumberOfDatabaseCalls(0);
 		dto.setSaveIntoFile("MaxLenT-FFi2P");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 //		dto.setAssemblingChoice(AssemblingChoice.MIX_TIMER_SEQUENCER_RANDOMIZER);
@@ -327,7 +355,7 @@ class VVidLibApplicationTests {
 		dto.setRandomizerShufflingChoice(ShufflingChoice.RANDOM_PLACE_MAPPINGS);
 
 		dto.setVIdCountToGenerate(2000);
-		assertThat(sampleService.getVId(dto, context, om)).isNotNull();
+		assertThat(sampleService.getVId(dto)).isNotNull();
 		Uniqueness_Check_Program.main(new String[] { "MaxLenT-FFi2P_2000.txt" });
 	}
 
@@ -335,6 +363,8 @@ class VVidLibApplicationTests {
 	@Order(17)
 	void test_MaxLenT_FP2P_Precision_0_BaseTime_0_Max_Length_Timer() {
 		repo.deleteAll();
+		((VIdServiceImpl)sampleService).setVId(null);
+		vIdGenerator.setNumberOfDatabaseCalls(0);
 		dto.setSaveIntoFile("MaxLenT-FP2P");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 //		dto.setAssemblingChoice(AssemblingChoice.MIX_TIMER_SEQUENCER_RANDOMIZER);
@@ -345,14 +375,18 @@ class VVidLibApplicationTests {
 		dto.setRandomizerShufflingChoice(ShufflingChoice.RANDOM_PLACE_MAPPINGS);
 
 		dto.setVIdCountToGenerate(2000);
-		assertThat(sampleService.getVId(dto, context, om)).isNotNull();
+		assertThat(sampleService.getVId(dto)).isNotNull();
 		Uniqueness_Check_Program.main(new String[] { "MaxLenT-FP2P_2000.txt" });
 	}
 
 	@Test
+	@DirtiesContext(methodMode = MethodMode.AFTER_METHOD) //restart application after this
 	@Order(18)
 	void testSF2Fi_KeyLess_Configuration() {
 
+		((VIdServiceImpl)sampleService).setVId(null);
+		vIdGenerator.setNumberOfDatabaseCalls(0);
+		
 		dto.setProfilesBasedOnkKey(KeyChoice.PROFILES_WITHOUT_KEY);
 		dto.setSequencerChoice(SequencerChoice.SLOW);
 		dto.setShufflingChoiceInAssembly(ShufflingChoice.FIXED_POSITIONS);
@@ -360,7 +394,7 @@ class VVidLibApplicationTests {
 		dto.setSaveIntoFile("SF2Fi_KeyLess_Configuration");
 		dto.setVIdCountToGenerate(2000);
 
-		assertThat(sampleService.getVId(dto, context, om)).isNotNull();
+		assertThat(sampleService.getVId(dto)).isNotNull();
 		Uniqueness_Check_Program
 				.main(new String[] { dto.getSaveIntoFile() + "_" + dto.getVIdCountToGenerate() + ".txt" });
 	}
@@ -368,6 +402,7 @@ class VVidLibApplicationTests {
 	@Test
 	@Order(19)
 	void testSF2Fi_2Nd_Call_KeyLess_Configuration() {
+		 
 		SoftAssertions softAssert = new SoftAssertions();
 
 		dto.setProfilesBasedOnkKey(KeyChoice.PROFILES_WITHOUT_KEY);
@@ -379,7 +414,7 @@ class VVidLibApplicationTests {
 		dto.setSaveIntoFile("SF2Fi_KeyLess_Configuration");
 		dto.setVIdCountToGenerate(2000);
 		for (int i = 0; i < 10; i++) {
-			assertThat(sampleService.getVId(dto, context, om)).isNotNull().as("in batch " + i);
+			assertThat(sampleService.getVId(dto)).isNotNull().as("in batch " + i);
 		}
 		softAssert.assertAll();
 		Uniqueness_Check_Program

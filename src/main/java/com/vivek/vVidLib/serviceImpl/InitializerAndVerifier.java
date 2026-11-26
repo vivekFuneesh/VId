@@ -351,9 +351,6 @@ public class InitializerAndVerifier {
 
 		}
 
-		SynchronizingObject synchronizingObject = new SynchronizingObject();
-		synchronizingObject.setId("default-ID");
-		timer.setSynchronizingObject(synchronizingObject);
 	}
 
 	public static void setDefaultCommonFields(CommonFields part, VId vId) {
