@@ -102,8 +102,9 @@ class VVidLibApplicationTests {
 	@Order(1)
 	void testSF2P() {
 		((VIdServiceImpl)sampleService).setVId(null);
+		((VIdServiceImpl)sampleService).setState(null);
 		repo.deleteAll();
-		vIdGenerator.setNumberOfDatabaseCalls(0);
+		
 		dto.setSaveIntoFile("SF2P");
 		dto.setSequencerChoice(SequencerChoice.SLOW);
 		dto.setVIdCountToGenerate(2000);
@@ -117,7 +118,8 @@ class VVidLibApplicationTests {
 	void testSF2Fi() {
 		repo.deleteAll();
 		((VIdServiceImpl)sampleService).setVId(null);
-		vIdGenerator.setNumberOfDatabaseCalls(0);
+		((VIdServiceImpl)sampleService).setState(null);
+		
 
 		dto.setSaveIntoFile("SF2Fi");
 		dto.setSequencerChoice(SequencerChoice.SLOW);
@@ -144,7 +146,8 @@ class VVidLibApplicationTests {
 	void testFF2Fi() {
 		repo.deleteAll();
 		((VIdServiceImpl)sampleService).setVId(null);
-		vIdGenerator.setNumberOfDatabaseCalls(0);
+		((VIdServiceImpl)sampleService).setState(null);
+		
 		dto.setSaveIntoFile("FF2Fi");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 		dto.setRandomizerShufflingChoice(ShufflingChoice.RANDOM_PLACE_MAPPINGS);
@@ -160,7 +163,8 @@ class VVidLibApplicationTests {
 	void testFF2P() {
 		repo.deleteAll();
 		((VIdServiceImpl)sampleService).setVId(null);
-		vIdGenerator.setNumberOfDatabaseCalls(0);
+		((VIdServiceImpl)sampleService).setState(null);
+		
 		dto.setSaveIntoFile("FF2P");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 		dto.setShufflingChoiceInAssembly(ShufflingChoice.RANDOM_PLACE_MAPPINGS);
@@ -175,7 +179,8 @@ class VVidLibApplicationTests {
 	void testSP1Fi() {
 		repo.deleteAll();
 		((VIdServiceImpl)sampleService).setVId(null);
-		vIdGenerator.setNumberOfDatabaseCalls(0);
+		((VIdServiceImpl)sampleService).setState(null);
+		
 		dto.setSaveIntoFile("SP1Fi");
 		dto.setSequencerChoice(SequencerChoice.SLOW);
 //		dto.setAssemblingChoice(AssemblingChoice.MIX_ONLY_TIMER_SEQUENCER);
@@ -195,7 +200,8 @@ class VVidLibApplicationTests {
 	void testSP1P() {
 		repo.deleteAll();
 		((VIdServiceImpl)sampleService).setVId(null);
-		vIdGenerator.setNumberOfDatabaseCalls(0);
+		((VIdServiceImpl)sampleService).setState(null);
+		
 		dto.setSaveIntoFile("SP1P");
 		dto.setSequencerChoice(SequencerChoice.SLOW);
 		// dto.setAssemblingChoice(AssemblingChoice.MIX_ONLY_TIMER_SEQUENCER);
@@ -214,7 +220,8 @@ class VVidLibApplicationTests {
 	void testFP1P() {
 		repo.deleteAll();
 		((VIdServiceImpl)sampleService).setVId(null);
-		vIdGenerator.setNumberOfDatabaseCalls(0);
+		((VIdServiceImpl)sampleService).setState(null);
+		
 		dto.setSaveIntoFile("FP1P");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 //		dto.setAssemblingChoice(AssemblingChoice.MIX_ONLY_TIMER_SEQUENCER);
@@ -245,7 +252,8 @@ class VVidLibApplicationTests {
 	void testFP1Fi() {
 		repo.deleteAll();
 		((VIdServiceImpl)sampleService).setVId(null);
-		vIdGenerator.setNumberOfDatabaseCalls(0);
+		((VIdServiceImpl)sampleService).setState(null);
+		
 		dto.setSaveIntoFile("FP1Fi");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 //		dto.setAssemblingChoice(AssemblingChoice.MIX_ONLY_TIMER_SEQUENCER);
@@ -276,7 +284,8 @@ class VVidLibApplicationTests {
 	void testFP0() {
 		repo.deleteAll();
 		((VIdServiceImpl)sampleService).setVId(null);
-		vIdGenerator.setNumberOfDatabaseCalls(0);
+		((VIdServiceImpl)sampleService).setState(null);
+		
 		dto.setSaveIntoFile("FP0");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 //		dto.setAssemblingChoice(AssemblingChoice.NO_MIXING);
@@ -309,7 +318,8 @@ class VVidLibApplicationTests {
 	void testSP0() {
 		repo.deleteAll();
 		((VIdServiceImpl)sampleService).setVId(null);
-		vIdGenerator.setNumberOfDatabaseCalls(0);
+		((VIdServiceImpl)sampleService).setState(null);
+		
 		dto.setSaveIntoFile("SP0");
 		dto.setSequencerChoice(SequencerChoice.SLOW);
 		// dto.setAssemblingChoice(AssemblingChoice.NO_MIXING);
@@ -344,7 +354,8 @@ class VVidLibApplicationTests {
 	void test_MaxLenT_FFi2P_Precision_0_BaseTime_0_Max_Length_Timer() {
 		repo.deleteAll();
 		((VIdServiceImpl)sampleService).setVId(null);
-		vIdGenerator.setNumberOfDatabaseCalls(0);
+		((VIdServiceImpl)sampleService).setState(null);
+		
 		dto.setSaveIntoFile("MaxLenT-FFi2P");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 //		dto.setAssemblingChoice(AssemblingChoice.MIX_TIMER_SEQUENCER_RANDOMIZER);
@@ -364,7 +375,8 @@ class VVidLibApplicationTests {
 	void test_MaxLenT_FP2P_Precision_0_BaseTime_0_Max_Length_Timer() {
 		repo.deleteAll();
 		((VIdServiceImpl)sampleService).setVId(null);
-		vIdGenerator.setNumberOfDatabaseCalls(0);
+		((VIdServiceImpl)sampleService).setState(null);
+		
 		dto.setSaveIntoFile("MaxLenT-FP2P");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 //		dto.setAssemblingChoice(AssemblingChoice.MIX_TIMER_SEQUENCER_RANDOMIZER);
@@ -383,9 +395,10 @@ class VVidLibApplicationTests {
 	@DirtiesContext(methodMode = MethodMode.AFTER_METHOD) //restart application after this
 	@Order(18)
 	void testSF2Fi_KeyLess_Configuration() {
-
+		repo.deleteAll(); //though no need as no db interaction
 		((VIdServiceImpl)sampleService).setVId(null);
-		vIdGenerator.setNumberOfDatabaseCalls(0);
+		((VIdServiceImpl)sampleService).setState(null); //though no need as no db interaction
+		
 		
 		dto.setProfilesBasedOnkKey(KeyChoice.PROFILES_WITHOUT_KEY);
 		dto.setSequencerChoice(SequencerChoice.SLOW);

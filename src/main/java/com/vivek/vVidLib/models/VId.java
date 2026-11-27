@@ -49,6 +49,8 @@ public class VId {
 	private int finalSecondBase;
 
 	private int finalFirstBase;
+	
+	private int totalNumberOfDbCallsTillNow;
 
 	// private AssemblingChoice assemblingChoice;
 

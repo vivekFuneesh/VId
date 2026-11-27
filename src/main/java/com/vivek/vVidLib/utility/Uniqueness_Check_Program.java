@@ -34,10 +34,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class Uniqueness_Check_Program {
 
-	public static void main(String[] arg) {
-
-		String[] files = { ((arg != null && arg.length > 0) ? arg[0]
-				: "D:\\dell\\Software\\ProjectsAfterSSD\\vVidLib\\SF2Fi_2000.txt") };
+	public static void main(String[] arg) {		
+		
+		String[] files = arg;
+				//: "D:\\dell\\Software\\ProjectsAfterSSD\\vVidLib\\SF2Fi_2000.txt") };
 		try {
 			checkUniqueness(files);
 		} catch (Exception e) {
@@ -74,7 +74,7 @@ public class Uniqueness_Check_Program {
 
 					if (map.get(str) != null) {
 						System.out.println("--FATAL ERROR--\n\tDuplicate VId:: " + str + " count = " + count);
-						System.exit(0);
+						 System.exit(0);
 					} else {
 						map.put(str, 1);
 						count++;

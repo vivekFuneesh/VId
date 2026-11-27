@@ -34,6 +34,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 import javax.validation.Valid;
 
@@ -44,6 +45,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vivek.vVidLib.models.InitializerDto;
 import com.vivek.vVidLib.models.KeyChoice;
 import com.vivek.vVidLib.models.VId;
+import com.vivek.vVidLib.models.VIdState;
 import com.vivek.vVidLib.service.VIdService;
 import com.vivek.vVidLib.utility.Uniqueness_Check_Program;
 import com.vivek.vVidLib.utility.VIdUtility;
@@ -60,12 +62,23 @@ public class VIdServiceImpl implements VIdService {
 	@Autowired
 	ObjectMapper objectMapper;
 
+	/**
+	 * TODO: make this locking object specific to node value.
+	 * */
 	@Autowired
 	volatile VId lockingVId;
 
+	/**
+	 * TODO: VId per state.
+	 * */
 	@Getter
 	@Setter
 	volatile VId vId;
+	
+	//TODO: configs-specific-state to be maintained as in list form.
+	@Getter
+	@Setter
+	volatile AtomicReference<VIdState> state;
 
 	@Override
 	public String getVId(@Valid InitializerDto dto) {
@@ -76,17 +89,21 @@ public class VIdServiceImpl implements VIdService {
 					+ "VId from previous is = " + vId);
 			System.out.println("received dto =" + dto.getVIdCountToGenerate() + " for file =" + dto.getSaveIntoFile());
 
-			System.out.println(
-					"Prepopulated db-calls in generation-process is : " + vIdGenerator.getNumberOfDatabaseCalls());
+			if(vId!=null) {
+				System.out.println(
+					"Prepopulated db-calls in generation-process is : " + vId.getTotalNumberOfDbCallsTillNow());
+			}
 			// return vIdGenerator.getNext().getVid();
 			Map<String, VId> map = new HashMap<>();
 
 			try {
 
 				VIdUtility.validateDto(dto);
-
+				
 				if (vId == null && dto.getProfilesBasedOnkKey() == KeyChoice.PROFILES_WITH_KEY) {
-					vIdGenerator.checkAndLoad(vId);
+					state = new AtomicReference<VIdState>(null);
+					vId = vIdGenerator.checkAndLoad(vId, state);
+					System.out.println("vId after checkAndLoad = "+ vId);
 				}
 
 				File file = new File(dto.getSaveIntoFile() + "_" + dto.getVIdCountToGenerate() + ".txt");
@@ -100,7 +117,7 @@ public class VIdServiceImpl implements VIdService {
 
 					if (i % 500 == 0)
 						System.out.println(" processed" + i);
-					vId = vIdGenerator.getNext(dto, vId);
+					vId = vIdGenerator.getNext(dto, vId, state);
 
 					saveInFile(i, vId, map, writer, file);
 
@@ -116,10 +133,10 @@ public class VIdServiceImpl implements VIdService {
 	}
 
 	private void closeWriterAndCheckUniqueness(BufferedWriter writer, File file) throws IOException {
-		System.out.println("All are unique" + String.valueOf(vIdGenerator.getNumberOfDatabaseCalls()));
+		System.out.println("All are unique" + String.valueOf(vId.getTotalNumberOfDbCallsTillNow()));
 		writer.newLine();
 		writer.append("Total Database Calls Made (Dynamic Key Updated) : "
-				+ String.valueOf(vIdGenerator.getNumberOfDatabaseCalls()));
+				+ String.valueOf(vId.getTotalNumberOfDbCallsTillNow()));
 
 		writer.flush();
 		writer.close();

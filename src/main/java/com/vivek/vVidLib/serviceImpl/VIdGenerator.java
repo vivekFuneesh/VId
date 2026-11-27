@@ -33,6 +33,7 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -159,29 +160,28 @@ public class VIdGenerator {
 	@Autowired
 	ModelMapper mm;
 
-	volatile VIdState state;
 
-
-	@Getter
-	@Setter
-	private int numberOfDatabaseCalls;
-
-	public void checkAndLoad(VId currentVId) {
+	/**
+	 * TODO: If VId is null (system starting for 1st time or restarting and received dto 
+	 * does not contain any config to load corresponding state, either load a global and
+	 * server-only state or produce keyLess-config VIds.
+	 * */
+	public VId checkAndLoad(VId currentVId, AtomicReference<VIdState> state) {
 		
 		System.out.println("Inside checkAndLoad");
-		state = vIdStateRepo.findAll().stream().findFirst().orElse(null);
+		state.set(vIdStateRepo.findAll().stream().findFirst().orElse(null));
 
-		if (state != null) {
+		if (state.get() != null) {
 			/*
 			 * TODO: Check for clock backward drift first. HandleBackwardClockDrift();
 			 *
 			 */
 
-//			System.out.println("Loading form DB--");
-			currentVId = mm.map(state, VId.class);
-			currentVId.setTimer(mm.map(state.getTimerState(), Timer.class));
-			currentVId.setSequencer(mm.map(state.getSequencerState(), Sequencer.class));
-			currentVId.setRandomizer(mm.map(state.getRandomizerState(), Randomizer.class));
+			System.out.println("Loading form DB--");
+			currentVId = mm.map(state.get(), VId.class);
+			currentVId.setTimer(mm.map(state.get().getTimerState(), Timer.class));
+			currentVId.setSequencer(mm.map(state.get().getSequencerState(), Sequencer.class));
+			currentVId.setRandomizer(mm.map(state.get().getRandomizerState(), Randomizer.class));
 
 			VIdUtility.validate(currentVId,
 					Arrays.asList(currentVId.getTimer(), currentVId.getSequencer(), currentVId.getRandomizer()));
@@ -195,6 +195,7 @@ public class VIdGenerator {
 
 			waitBeforeProceeding(currentVId);
 		}
+		return currentVId;
 	}
 
 	// In short, wait for timer.getPrecision() ms only.
@@ -225,26 +226,40 @@ public class VIdGenerator {
 		}
 	}
 
-	public VId getNext(InitializerDto dto, VId currentVId) {
+	public VId getNext(InitializerDto dto, VId currentVId, AtomicReference<VIdState> state) {
 		VId oldVId = currentVId;
 		currentVId = processNext(oldVId, dto);
 
+		/**
+		 * Application restarts (oldVId null) and db not present
+		 * Application restarts (oldVId null) and db present
+		 * Application in mid (oldVId NOT null) and db present
+		 * Application in mid (oldVId NOT null) and db not present --> throw exception as db was hacked.
+		 * */
 		if (dto.getProfilesBasedOnkKey() == KeyChoice.PROFILES_WITH_KEY
 				&& (oldVId == null || currentVId.getVid().length() > oldVId.getVid().length())) {
+			
 			VIdState newState = mm.map(currentVId, VIdState.class);
 
-			if (oldVId != null) {
-				newState.set_id(state.get_id());
+			if(oldVId != null & state.get() == null) {
+				throw new RuntimeException("FATAL, DB HACKED!");
+			}
+			//db present in checkAndLoad()
+			if (state.get() != null) {
+				newState.set_id(state.get().get_id());
 			}
 
 			newState.setTimerState(mm.map(currentVId.getTimer(), TimerState.class));
 			newState.setSequencerState(mm.map(currentVId.getSequencer(), SequencerState.class));
 			newState.setRandomizerState(mm.map(currentVId.getRandomizer(), RandomizerState.class));
 
-			numberOfDatabaseCalls++;
-			System.out.println("Calling DB-" + numberOfDatabaseCalls);
-
-			state = vIdStateRepo.save(newState);
+			currentVId.setTotalNumberOfDbCallsTillNow(currentVId.getTotalNumberOfDbCallsTillNow()+1);
+			System.out.println("Calling DB-" + currentVId.getTotalNumberOfDbCallsTillNow());
+			
+//			System.out.println("oldVid id null ->"+(oldVId==null)+" lengths old, new "+
+//					currentVId.getVid().length() +", "+ (oldVId!=null?oldVId.getVid().length():0));
+			
+			state.set(vIdStateRepo.save(newState));
 
 		}
 		// System.out.println("After db call : "+ numberOfDatabaseCalls);

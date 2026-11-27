@@ -45,6 +45,8 @@ public class VIdState {
 	private int finalBitLengthConstraint;
 	private int finalSecondBase;
 	private int finalFirstBase;
+	
+	private int totalNumberOfDbCallsTillNow;
 
 	// private AssemblingChoice assemblingChoice;
 	private ShufflingChoice shufflingChoiceInAssembly;
