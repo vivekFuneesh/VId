@@ -105,8 +105,8 @@ public class VIdServiceImpl implements VIdService {
 
 				if (i == 0) {
 					System.out.println("Sequencer choice" + vId.getSequencer().getSeqC());
-					System.out.println("shuffling choices -\n T= " + vId.getTimer().getShufflingChoice() + ",\n S= "
-							+ vId.getSequencer().getShufflingChoice() + ",\n R= "
+					System.out.println("shuffling choices - T= " + vId.getTimer().getShufflingChoice() + ", S= "
+							+ vId.getSequencer().getShufflingChoice() + ", R= "
 							+ vId.getRandomizer().getShufflingChoice());
 
 					// System.out.println("assembling choice" + vId.getAssemblingChoice());
@@ -142,7 +142,7 @@ public class VIdServiceImpl implements VIdService {
 
 			System.out.println("\n\n vIdGenerator = " + vIdGenerator.hashCode() + "==" + vIdGenerator.toString() + "\n"
 					+ "VId from previous is = " + vId);
-			System.out.println("received dto =" + dto.getVIdCountToGenerate() + " for file =" + dto.getSaveIntoFile());
+			System.out.println("received dto =" + dto.getVIdCountToGenerate());
 
 			if (vId != null) {
 				System.out.println(

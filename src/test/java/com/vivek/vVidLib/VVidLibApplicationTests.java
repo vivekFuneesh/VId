@@ -29,10 +29,13 @@
 package com.vivek.vVidLib;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.math.BigInteger;
 import java.time.Instant;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 import org.assertj.core.api.SoftAssertions;
@@ -43,9 +46,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.MethodMode;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.vivek.vVidLib.controller.VIdController;
 import com.vivek.vVidLib.models.InitializerDto;
 import com.vivek.vVidLib.models.KeyChoice;
 import com.vivek.vVidLib.models.SequencerChoice;
@@ -57,7 +68,7 @@ import com.vivek.vVidLib.serviceImpl.VIdServiceImpl;
 import com.vivek.vVidLib.utility.CheckUniqueness;
 import com.vivek.vVidLib.utility.VIdUtility;
 
-@SpringBootTest
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestMethodOrder(OrderAnnotation.class)
 class VVidLibApplicationTests {
 
@@ -71,6 +82,15 @@ class VVidLibApplicationTests {
 
 	@Autowired
 	VIdGenerator vIdGenerator;
+
+	@Autowired
+	ObjectMapper om;
+
+	@Autowired
+	TestRestTemplate testRestTemplate;
+
+	@Autowired
+	VIdController vIdController;
 
 	@Test
 	void contextLoads() throws IOException {
@@ -101,6 +121,7 @@ class VVidLibApplicationTests {
 		dto.setProfilesBasedOnkKey(KeyChoice.PROFILES_WITH_KEY);
 
 		dto.setTimerPrecision(Integer.MAX_VALUE);
+		// by-default timer's initial number of symbols value is automatically 0.
 	}
 
 	@Test
@@ -110,7 +131,6 @@ class VVidLibApplicationTests {
 		((VIdServiceImpl) sampleService).setState(null);
 		repo.deleteAll();
 
-		dto.setSaveIntoFile("SF2P");
 		dto.setSequencerChoice(SequencerChoice.SLOW);
 		dto.setVIdCountToGenerate(2000);
 
@@ -129,7 +149,6 @@ class VVidLibApplicationTests {
 		((VIdServiceImpl) sampleService).setVId(null);
 		((VIdServiceImpl) sampleService).setState(null);
 
-		dto.setSaveIntoFile("SF2Fi");
 		dto.setSequencerChoice(SequencerChoice.SLOW);
 		dto.setShufflingChoiceInAssembly(ShufflingChoice.FIXED_POSITIONS);
 
@@ -156,8 +175,6 @@ class VVidLibApplicationTests {
 		((VIdServiceImpl) sampleService).setVId(null);
 		((VIdServiceImpl) sampleService).setState(null);
 
-		dto.setSaveIntoFile("SF2Fi");
-
 		dto.setVIdCountToGenerate(2000);
 		Set<String> vIdSet = sampleService.getVIdInBulk(dto);
 		assertThat(vIdSet).isNotNull();
@@ -174,7 +191,6 @@ class VVidLibApplicationTests {
 		((VIdServiceImpl) sampleService).setVId(null);
 		((VIdServiceImpl) sampleService).setState(null);
 
-		dto.setSaveIntoFile("FF2Fi");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 		dto.setRandomizerShufflingChoice(ShufflingChoice.RANDOM_PLACE_MAPPINGS);
 		dto.setShufflingChoiceInAssembly(ShufflingChoice.FIXED_POSITIONS);
@@ -195,7 +211,6 @@ class VVidLibApplicationTests {
 		((VIdServiceImpl) sampleService).setVId(null);
 		((VIdServiceImpl) sampleService).setState(null);
 
-		dto.setSaveIntoFile("FF2P");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 		dto.setShufflingChoiceInAssembly(ShufflingChoice.RANDOM_PLACE_MAPPINGS);
 
@@ -215,7 +230,6 @@ class VVidLibApplicationTests {
 		((VIdServiceImpl) sampleService).setVId(null);
 		((VIdServiceImpl) sampleService).setState(null);
 
-		dto.setSaveIntoFile("SP1Fi");
 		dto.setSequencerChoice(SequencerChoice.SLOW);
 //		dto.setAssemblingChoice(AssemblingChoice.MIX_ONLY_TIMER_SEQUENCER);
 		dto.setMixRandomizerInAssembly(false);
@@ -240,7 +254,6 @@ class VVidLibApplicationTests {
 		((VIdServiceImpl) sampleService).setVId(null);
 		((VIdServiceImpl) sampleService).setState(null);
 
-		dto.setSaveIntoFile("SP1P");
 		dto.setSequencerChoice(SequencerChoice.SLOW);
 		// dto.setAssemblingChoice(AssemblingChoice.MIX_ONLY_TIMER_SEQUENCER);
 		dto.setShufflingChoiceInAssembly(ShufflingChoice.RANDOM_PLACE_MAPPINGS);
@@ -264,7 +277,6 @@ class VVidLibApplicationTests {
 		((VIdServiceImpl) sampleService).setVId(null);
 		((VIdServiceImpl) sampleService).setState(null);
 
-		dto.setSaveIntoFile("FP1P");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 //		dto.setAssemblingChoice(AssemblingChoice.MIX_ONLY_TIMER_SEQUENCER);
 		dto.setMixRandomizerInAssembly(false);
@@ -291,7 +303,6 @@ class VVidLibApplicationTests {
 		((VIdServiceImpl) sampleService).setVId(null);
 		((VIdServiceImpl) sampleService).setState(null);
 
-		dto.setSaveIntoFile("FP1P");
 		dto.setVIdCountToGenerate(2000);
 		Set<String> vIdSet = sampleService.getVIdInBulk(dto);
 		assertThat(vIdSet).isNotNull();
@@ -308,7 +319,6 @@ class VVidLibApplicationTests {
 		((VIdServiceImpl) sampleService).setVId(null);
 		((VIdServiceImpl) sampleService).setState(null);
 
-		dto.setSaveIntoFile("FP1Fi");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 //		dto.setAssemblingChoice(AssemblingChoice.MIX_ONLY_TIMER_SEQUENCER);
 		dto.setMixRandomizerInAssembly(false);
@@ -335,8 +345,6 @@ class VVidLibApplicationTests {
 		((VIdServiceImpl) sampleService).setVId(null);
 		((VIdServiceImpl) sampleService).setState(null);
 
-		dto.setSaveIntoFile("FP1Fi");
-
 		dto.setVIdCountToGenerate(2000);
 		Set<String> vIdSet = sampleService.getVIdInBulk(dto);
 		assertThat(vIdSet).isNotNull();
@@ -353,7 +361,6 @@ class VVidLibApplicationTests {
 		((VIdServiceImpl) sampleService).setVId(null);
 		((VIdServiceImpl) sampleService).setState(null);
 
-		dto.setSaveIntoFile("FP0");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 //		dto.setAssemblingChoice(AssemblingChoice.NO_MIXING);
 		dto.setMixRandomizerInAssembly(false);
@@ -383,7 +390,6 @@ class VVidLibApplicationTests {
 		((VIdServiceImpl) sampleService).setVId(null);
 		((VIdServiceImpl) sampleService).setState(null);
 
-		dto.setSaveIntoFile("FP0");
 		dto.setVIdCountToGenerate(2000);
 		Set<String> vIdSet = sampleService.getVIdInBulk(dto);
 		assertThat(vIdSet).isNotNull();
@@ -400,7 +406,6 @@ class VVidLibApplicationTests {
 		((VIdServiceImpl) sampleService).setVId(null);
 		((VIdServiceImpl) sampleService).setState(null);
 
-		dto.setSaveIntoFile("SP0");
 		dto.setSequencerChoice(SequencerChoice.SLOW);
 		// dto.setAssemblingChoice(AssemblingChoice.NO_MIXING);
 		dto.setMixRandomizerInAssembly(false);
@@ -429,7 +434,6 @@ class VVidLibApplicationTests {
 		((VIdServiceImpl) sampleService).setVId(null);
 		((VIdServiceImpl) sampleService).setState(null);
 
-		dto.setSaveIntoFile("SP0");
 		dto.setVIdCountToGenerate(2000);
 		Set<String> vIdSet = sampleService.getVIdInBulk(dto);
 		assertThat(vIdSet).isNotNull();
@@ -450,8 +454,6 @@ class VVidLibApplicationTests {
 		repo.deleteAll();
 		((VIdServiceImpl) sampleService).setVId(null);
 		((VIdServiceImpl) sampleService).setState(null);
-
-		dto.setSaveIntoFile("MaxLenT-FFi2P");
 
 		dto.setSequencerChoice(SequencerChoice.FAST);
 //		dto.setAssemblingChoice(AssemblingChoice.MIX_TIMER_SEQUENCER_RANDOMIZER);
@@ -482,7 +484,6 @@ class VVidLibApplicationTests {
 		((VIdServiceImpl) sampleService).setVId(null);
 		((VIdServiceImpl) sampleService).setState(null);
 
-		dto.setSaveIntoFile("MaxLenT-FP2P");
 		dto.setSequencerChoice(SequencerChoice.FAST);
 //		dto.setAssemblingChoice(AssemblingChoice.MIX_TIMER_SEQUENCER_RANDOMIZER);
 		dto.setShufflingChoiceInAssembly(ShufflingChoice.RANDOM_PLACE_MAPPINGS);
@@ -516,7 +517,6 @@ class VVidLibApplicationTests {
 		dto.setSequencerChoice(SequencerChoice.SLOW);
 		dto.setShufflingChoiceInAssembly(ShufflingChoice.FIXED_POSITIONS);
 
-		dto.setSaveIntoFile("SF2Fi_KeyLess_Configuration");
 		dto.setVIdCountToGenerate(2000);
 
 		Set<String> vIdSet = sampleService.getVIdInBulk(dto);
@@ -524,7 +524,7 @@ class VVidLibApplicationTests {
 		assertThat(vIdSet.size()).isEqualTo(dto.getVIdCountToGenerate());
 
 		CheckUniqueness.saveInFileWithUniqueCheck(vIdSet,
-				new String(dto.getSaveIntoFile() + "_" + dto.getVIdCountToGenerate() + ".txt"),
+				new String("SF2Fi_KeyLess_Configuration_" + dto.getVIdCountToGenerate() + ".txt"),
 				((VIdServiceImpl) sampleService).getVId().getTotalNumberOfDbCallsTillNow());
 	}
 
@@ -544,7 +544,6 @@ class VVidLibApplicationTests {
 
 		// dto.setTimerShufflingChoice(ShufflingChoice.RANDOM_PLACE_MAPPINGS);
 
-		dto.setSaveIntoFile("SF2Fi_KeyLess_Configuration");
 		dto.setVIdCountToGenerate(2000);
 
 		Set<String> vIdSet;
@@ -555,11 +554,57 @@ class VVidLibApplicationTests {
 			softAssert.assertThat(vIdSet.size()).isEqualTo(dto.getVIdCountToGenerate());
 
 			CheckUniqueness.saveInFileWithUniqueCheck(vIdSet,
-					new String(dto.getSaveIntoFile() + "_" + dto.getVIdCountToGenerate() + ".txt"),
+					new String("SF2Fi_KeyLess_Configuration_" + dto.getVIdCountToGenerate() + ".txt"),
 					((VIdServiceImpl) sampleService).getVId().getTotalNumberOfDbCallsTillNow());
 		}
 		softAssert.assertAll();
 
+	}
+
+	@Test
+	@Order(20)
+	void test_SF2P_GetVIdInBulk_In_Controller() throws Exception {
+
+		((VIdServiceImpl) sampleService).setVId(null);
+		((VIdServiceImpl) sampleService).setState(null);
+		repo.deleteAll();
+
+		dto.setSequencerChoice(SequencerChoice.SLOW);
+		dto.setVIdCountToGenerate(2000);
+
+		ParameterizedTypeReference<LinkedHashSet<String>> ref = new ParameterizedTypeReference<LinkedHashSet<String>>() {
+		};
+
+		ResponseEntity<LinkedHashSet<String>> response = testRestTemplate.exchange("/getVIdInBulk", HttpMethod.POST,
+				new HttpEntity<>(dto), ref);
+		assertEquals(response.getStatusCode(), HttpStatus.OK);
+		assertThat(response.getBody()).isNotNull();
+		assertThat(response.getBody().size()).isEqualTo(2000);
+
+		CheckUniqueness.saveInFileWithUniqueCheck(response.getBody(), "SF2P_GetVIdInBulk_In_Controller_2000.txt",
+				((VIdServiceImpl) sampleService).getVId().getTotalNumberOfDbCallsTillNow());
+	}
+
+	@Test
+	@Order(21)
+	void test_SF2P_GetVId_In_Controller() throws Exception {
+
+		((VIdServiceImpl) sampleService).setVId(null);
+		((VIdServiceImpl) sampleService).setState(null);
+		repo.deleteAll();
+
+		dto.setSequencerChoice(SequencerChoice.SLOW);
+		dto.setVIdCountToGenerate(1);
+
+		ResponseEntity<String> response = testRestTemplate.exchange("/getVId", HttpMethod.POST, new HttpEntity<>(dto),
+				String.class);
+		assertEquals(response.getStatusCode(), HttpStatus.OK);
+		assertThat(response.getBody()).isNotNull();
+		assertThat(response.getBody().length()).isGreaterThanOrEqualTo(3);
+
+		CheckUniqueness.saveInFileWithUniqueCheck(Collections.singleton(response.getBody()),
+				"SF2P_GetVId_In_Controller_1.txt",
+				((VIdServiceImpl) sampleService).getVId().getTotalNumberOfDbCallsTillNow());
 	}
 
 }

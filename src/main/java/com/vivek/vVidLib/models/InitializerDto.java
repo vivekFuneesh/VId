@@ -64,5 +64,4 @@ public class InitializerDto {
 
 	private Map<String, Integer> assemblingOrder;
 
-	private String saveIntoFile;
 }
