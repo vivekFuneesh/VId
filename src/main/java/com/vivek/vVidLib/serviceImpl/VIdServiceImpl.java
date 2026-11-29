@@ -28,12 +28,8 @@
 
 package com.vivek.vVidLib.serviceImpl;
 
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
 import javax.validation.Valid;
@@ -47,7 +43,6 @@ import com.vivek.vVidLib.models.KeyChoice;
 import com.vivek.vVidLib.models.VId;
 import com.vivek.vVidLib.models.VIdState;
 import com.vivek.vVidLib.service.VIdService;
-import com.vivek.vVidLib.utility.Uniqueness_Check_Program;
 import com.vivek.vVidLib.utility.VIdUtility;
 
 import lombok.Getter;
@@ -63,120 +58,101 @@ public class VIdServiceImpl implements VIdService {
 	ObjectMapper objectMapper;
 
 	/**
-	 * TODO: make this locking object specific to node value.
+	 * TODO: make this locking object specific to node.state() value.
 	 * */
 	@Autowired
 	volatile VId lockingVId;
 
 	/**
-	 * TODO: VId per state.
+	 * TODO: VId per node and within node -> per state
 	 * */
 	@Getter
 	@Setter
 	volatile VId vId;
-	
-	//TODO: configs-specific-state to be maintained as in list form.
+
+	// TODO: configs-specific-state to be maintained as in list form.
+	// separate list for every Node.
 	@Getter
 	@Setter
 	volatile AtomicReference<VIdState> state;
 
-	@Override
-	public String getVId(@Valid InitializerDto dto) {
-
+	public Set<String> getVIdInBulk(@Valid InitializerDto dto) {
 		synchronized (lockingVId) {
 
 			System.out.println("\n\n vIdGenerator = " + vIdGenerator.hashCode() + "==" + vIdGenerator.toString() + "\n"
 					+ "VId from previous is = " + vId);
 			System.out.println("received dto =" + dto.getVIdCountToGenerate() + " for file =" + dto.getSaveIntoFile());
 
-			if(vId!=null) {
+			if (vId != null) {
 				System.out.println(
-					"Prepopulated db-calls in generation-process is : " + vId.getTotalNumberOfDbCallsTillNow());
+						"Prepopulated db-calls in generation-process is : " + vId.getTotalNumberOfDbCallsTillNow());
 			}
-			// return vIdGenerator.getNext().getVid();
-			Map<String, VId> map = new HashMap<>();
 
-			try {
+			Set<String> set = new HashSet<String>();
 
-				VIdUtility.validateDto(dto);
+			for (int i = 0; i < dto.getVIdCountToGenerate(); i++) {
+				if (i % 500 == 0)
+					System.out.println(" processed" + i);
 				
-				if (vId == null && dto.getProfilesBasedOnkKey() == KeyChoice.PROFILES_WITH_KEY) {
-					state = new AtomicReference<VIdState>(null);
-					vId = vIdGenerator.checkAndLoad(vId, state);
-					System.out.println("vId after checkAndLoad = "+ vId);
+				getVIdWithState(dto);
+				
+				if(set.contains(vId.getVid())) {
+					System.out.println("FATAL ERROR-- duplicate VId during generation in Bulk" + vId);
+					System.exit(1);
+				}
+				
+				set.add(vId.getVid());
+
+				if(i==0)
+				{
+					System.out.println("Sequencer choice" + vId.getSequencer().getSeqC());
+					System.out.println("shuffling choices - T= " + vId.getTimer().getShufflingChoice() + "S= "
+							+ vId.getSequencer().getShufflingChoice() + "R= " + vId.getRandomizer().getShufflingChoice());
+
+					// System.out.println("assembling choice" + vId.getAssemblingChoice());
+					System.out.println("shuffling choice in assembly" + vId.getShufflingChoiceInAssembly());
+					// System.out.println("assemblingChoice: " + dto.getAssemblingChoice());
 				}
 
-				File file = new File(dto.getSaveIntoFile() + "_" + dto.getVIdCountToGenerate() + ".txt");
-				if (!file.exists()) {
-					file.createNewFile();
-				}
 
-				BufferedWriter writer = new BufferedWriter(new FileWriter(file, true));
-
-				for (int i = 0; i < Integer.valueOf(dto.getVIdCountToGenerate()); i++) {
-
-					if (i % 500 == 0)
-						System.out.println(" processed" + i);
-					vId = vIdGenerator.getNext(dto, vId, state);
-
-					saveInFile(i, vId, map, writer, file);
-
-				}
-
-				closeWriterAndCheckUniqueness(writer, file);
-			} catch (Exception er) {
-				er.printStackTrace();
-				System.exit(0);
+				
 			}
-			return "DONE";
+			return set;
 		}
 	}
 
-	private void closeWriterAndCheckUniqueness(BufferedWriter writer, File file) throws IOException {
-		System.out.println("All are unique" + String.valueOf(vId.getTotalNumberOfDbCallsTillNow()));
-		writer.newLine();
-		writer.append("Total Database Calls Made (Dynamic Key Updated) : "
-				+ String.valueOf(vId.getTotalNumberOfDbCallsTillNow()));
+	// call to this function arrives from within synchronized block.
+	private VId getVIdWithState(InitializerDto dto) {
 
-		writer.flush();
-		writer.close();
+		VIdUtility.validateDto(dto);
 
-		Uniqueness_Check_Program.main(new String[] { file.toPath().toString() });
+		if (vId == null && dto.getProfilesBasedOnkKey() == KeyChoice.PROFILES_WITH_KEY) {
+			state = new AtomicReference<VIdState>(null);
+			vId = vIdGenerator.checkAndLoad(vId, state);
+			System.out.println("vId after checkAndLoad = " + vId);
+		}
+
+		vId = vIdGenerator.getNext(dto, vId, state);
+
+		return vId;
 
 	}
 
-	void saveInFile(int i, VId vId, Map<String, VId> map, BufferedWriter writer, File file) throws IOException {
+	@Override
+	public String getVId(@Valid InitializerDto dto) {
+		synchronized (lockingVId) {
 
-		if (i < 2) {
-//			System.out.println("\nvid generated with i=" + i + "\n" + vId + "\n");
+			System.out.println("\n\n vIdGenerator = " + vIdGenerator.hashCode() + "==" + vIdGenerator.toString() + "\n"
+					+ "VId from previous is = " + vId);
+			System.out.println("received dto =" + dto.getVIdCountToGenerate() + " for file =" + dto.getSaveIntoFile());
+
+			if (vId != null) {
+				System.out.println(
+						"Prepopulated db-calls in generation-process is : " + vId.getTotalNumberOfDbCallsTillNow());
+			}
+
+			return getVIdWithState(dto).getVid();
 		}
-
-		if (i == 0) {
-			System.out.println("Sequencer choice" + vId.getSequencer().getSeqC());
-			System.out.println("shuffling choice" + vId.getTimer().getShufflingChoice() + " "
-					+ vId.getSequencer().getShufflingChoice() + " " + vId.getRandomizer().getShufflingChoice());
-
-			// System.out.println("assembling choice" + vId.getAssemblingChoice());
-			System.out.println("shuffling choice in assembly" + vId.getShufflingChoiceInAssembly());
-			// System.out.println("assemblingChoice: " + dto.getAssemblingChoice());
-		}
-
-		// System.out.println("DB calls" +
-		// String.valueOf(vIdGenerator.getNumberOfDatabaseCalls()));
-
-		if (map.get(vId.getVid()) != null) {
-			System.out.println("Duplicate: " + vId.getVid());
-
-			System.out.println(objectMapper.writeValueAsString(map.get(vId.getVid())));
-			System.out.println(objectMapper.writeValueAsString(vId));
-			System.exit(0);
-		} else {
-			writer.newLine();
-			writer.append(vId.getVid() + "    " + (i + 1));
-			writer.flush();
-			map.put(vId.getVid(), vId);
-		}
-
 	}
 
 }

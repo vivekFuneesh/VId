@@ -239,11 +239,16 @@ public class VIdGenerator {
 		if (dto.getProfilesBasedOnkKey() == KeyChoice.PROFILES_WITH_KEY
 				&& (oldVId == null || currentVId.getVid().length() > oldVId.getVid().length())) {
 			
-			VIdState newState = mm.map(currentVId, VIdState.class);
-
+			
+			
 			if(oldVId != null & state.get() == null) {
 				throw new RuntimeException("FATAL, DB HACKED!");
 			}
+			
+			currentVId.setTotalNumberOfDbCallsTillNow(currentVId.getTotalNumberOfDbCallsTillNow()+1);
+			
+			VIdState newState = mm.map(currentVId, VIdState.class);
+
 			//db present in checkAndLoad()
 			if (state.get() != null) {
 				newState.set_id(state.get().get_id());
@@ -253,7 +258,7 @@ public class VIdGenerator {
 			newState.setSequencerState(mm.map(currentVId.getSequencer(), SequencerState.class));
 			newState.setRandomizerState(mm.map(currentVId.getRandomizer(), RandomizerState.class));
 
-			currentVId.setTotalNumberOfDbCallsTillNow(currentVId.getTotalNumberOfDbCallsTillNow()+1);
+			
 			System.out.println("Calling DB-" + currentVId.getTotalNumberOfDbCallsTillNow());
 			
 //			System.out.println("oldVid id null ->"+(oldVId==null)+" lengths old, new "+

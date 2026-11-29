@@ -22,6 +22,8 @@
 
 package com.vivek.vVidLib.controller;
 
+import java.util.Set;
+
 import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,5 +55,10 @@ public class VIdController {
 	public String getVId(@RequestBody @Valid InitializerDto dto) {
 
 		return sampleVIdService.getVId(dto);
+	}
+	
+	@GetMapping("/getVIdInBulk")
+	public Set<String> getVIdInBulk(@RequestBody @Valid InitializerDto dto ){
+		return sampleVIdService.getVIdInBulk(dto); 
 	}
 }

@@ -22,15 +22,21 @@
 
 package com.vivek.vVidLib.service;
 
+import java.util.Map;
+import java.util.Set;
+
 import javax.validation.Valid;
 
 import org.springframework.validation.annotation.Validated;
 
 import com.vivek.vVidLib.models.InitializerDto;
+import com.vivek.vVidLib.models.VId;
 
 @Validated
 public interface VIdService {
 
 	String getVId(@Valid InitializerDto dto);
+	
+	Set<String> getVIdInBulk(@Valid InitializerDto dto);
 
 }
