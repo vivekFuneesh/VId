@@ -243,11 +243,11 @@ public class Assembler {
 
 			result = Stream
 					.concat(allParts.stream().filter(part -> !part.getToBeMixedInAssembly())
-							.map(part -> new SimpleImmutableEntry<>(part.getRemappedValueInBitsToVIdSymbolTableInAssembly(),
+							.map(part -> new SimpleImmutableEntry<>(
+									part.getRemappedValueInBitsToVIdSymbolTableInAssembly(),
 									vId.getAssemblingOrder().get(part.getIdentitySymbol()).intValue())),
 							Stream.of(new SimpleImmutableEntry<>(result, lowestOrderInMixed.get())))
-					.sorted((a, b) -> a.getValue() - b.getValue()).map(x -> x.getKey())
-					.collect(Collectors.joining());
+					.sorted((a, b) -> a.getValue() - b.getValue()).map(x -> x.getKey()).collect(Collectors.joining());
 
 			break;
 

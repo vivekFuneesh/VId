@@ -37,20 +37,19 @@ public class VVidLibApplication {
 		SpringApplication.run(VVidLibApplication.class, args);
 	}
 
-	
 	@Bean
 	public ObjectMapper getObjectMapper() {
 		return new ObjectMapper();
 	}
 
 	@Bean
-	public ModelMapper getModelMapper() {	
+	public ModelMapper getModelMapper() {
 		return new ModelMapper();
 	}
-	
-	@Bean 
+
+	@Bean
 	public VId getVId() {
 		return new VId();
 	}
-	
+
 }

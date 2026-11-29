@@ -37,10 +37,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Scope;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
-import org.springframework.web.context.annotation.RequestScope;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mongodb.client.MongoClient;
@@ -52,16 +49,12 @@ import com.vivek.vVidLib.models.RandomizerState;
 import com.vivek.vVidLib.models.Sequencer;
 import com.vivek.vVidLib.models.SequencerState;
 import com.vivek.vVidLib.models.ShufflingChoice;
-import com.vivek.vVidLib.models.SynchronizingObject;
 import com.vivek.vVidLib.models.Timer;
 import com.vivek.vVidLib.models.TimerState;
 import com.vivek.vVidLib.models.VId;
 import com.vivek.vVidLib.models.VIdState;
 import com.vivek.vVidLib.repository.VIdStateRepo;
 import com.vivek.vVidLib.utility.VIdUtility;
-
-import lombok.Getter;
-import lombok.Setter;
 
 /**
  * Questions::
@@ -160,14 +153,13 @@ public class VIdGenerator {
 	@Autowired
 	ModelMapper mm;
 
-
 	/**
 	 * TODO: If VId is null (system starting for 1st time or restarting and received dto 
 	 * does not contain any config to load corresponding state, either load a global and
 	 * server-only state or produce keyLess-config VIds.
 	 * */
 	public VId checkAndLoad(VId currentVId, AtomicReference<VIdState> state) {
-		
+
 		System.out.println("Inside checkAndLoad");
 		state.set(vIdStateRepo.findAll().stream().findFirst().orElse(null));
 
@@ -238,18 +230,20 @@ public class VIdGenerator {
 		 * */
 		if (dto.getProfilesBasedOnkKey() == KeyChoice.PROFILES_WITH_KEY
 				&& (oldVId == null || currentVId.getVid().length() > oldVId.getVid().length())) {
-			
-			
-			
-			if(oldVId != null & state.get() == null) {
+
+//			System.out.println("DB SAVE condition trigered: "+ oldVId+"\n"
+//					+ currentVId+"\n"
+//					+oldVId);
+
+			if (oldVId != null & state.get() == null) {
 				throw new RuntimeException("FATAL, DB HACKED!");
 			}
-			
-			currentVId.setTotalNumberOfDbCallsTillNow(currentVId.getTotalNumberOfDbCallsTillNow()+1);
-			
+
+			currentVId.setTotalNumberOfDbCallsTillNow(currentVId.getTotalNumberOfDbCallsTillNow() + 1);
+
 			VIdState newState = mm.map(currentVId, VIdState.class);
 
-			//db present in checkAndLoad()
+			// db present in checkAndLoad()
 			if (state.get() != null) {
 				newState.set_id(state.get().get_id());
 			}
@@ -258,12 +252,11 @@ public class VIdGenerator {
 			newState.setSequencerState(mm.map(currentVId.getSequencer(), SequencerState.class));
 			newState.setRandomizerState(mm.map(currentVId.getRandomizer(), RandomizerState.class));
 
-			
 			System.out.println("Calling DB-" + currentVId.getTotalNumberOfDbCallsTillNow());
-			
+
 //			System.out.println("oldVid id null ->"+(oldVId==null)+" lengths old, new "+
 //					currentVId.getVid().length() +", "+ (oldVId!=null?oldVId.getVid().length():0));
-			
+
 			state.set(vIdStateRepo.save(newState));
 
 		}

@@ -56,9 +56,9 @@ public class VIdController {
 
 		return sampleVIdService.getVId(dto);
 	}
-	
+
 	@GetMapping("/getVIdInBulk")
-	public Set<String> getVIdInBulk(@RequestBody @Valid InitializerDto dto ){
-		return sampleVIdService.getVIdInBulk(dto); 
+	public Set<String> getVIdInBulk(@RequestBody @Valid InitializerDto dto) {
+		return sampleVIdService.getVIdInBulk(dto);
 	}
 }

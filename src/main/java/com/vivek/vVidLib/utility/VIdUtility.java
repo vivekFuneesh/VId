@@ -396,7 +396,7 @@ public class VIdUtility {
 	public static void validateDto(InitializerDto dto) {
 
 		if (dto.getProfilesBasedOnkKey() == KeyChoice.PROFILES_WITHOUT_KEY) {
-		
+
 			if (dto.getShufflingChoiceInAssembly() != ShufflingChoice.FIXED_POSITIONS
 					|| dto.getTimerShufflingChoice() != ShufflingChoice.FIXED_POSITIONS
 					|| dto.getSequencerChoice() == SequencerChoice.FAST) {

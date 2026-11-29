@@ -39,7 +39,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class CheckUniqueness {
 
-	public static void saveInFileWithUniqueCheck(Set<String> vIdSet, String fileName, int totalNumberOfDbCallsTillNow) 
+	public static void saveInFileWithUniqueCheck(Set<String> vIdSet, String fileName, int totalNumberOfDbCallsTillNow)
 			throws IOException {
 
 		File file = new File(fileName);
@@ -63,11 +63,11 @@ public class CheckUniqueness {
 		}
 
 		writer.newLine();
-		writer.append("Total Database Calls Made (Dynamic Key Updated) : " + totalNumberOfDbCallsTillNow);
+		writer.append("Total Database Calls Made Till Now (Dynamic Key Updated) : " + totalNumberOfDbCallsTillNow);
 
 		writer.flush();
 		writer.close();
-		
+
 		checkUniquenessInFile(fileName);
 
 	}

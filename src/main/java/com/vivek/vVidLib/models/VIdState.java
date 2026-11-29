@@ -45,7 +45,7 @@ public class VIdState {
 	private int finalBitLengthConstraint;
 	private int finalSecondBase;
 	private int finalFirstBase;
-	
+
 	private int totalNumberOfDbCallsTillNow;
 
 	// private AssemblingChoice assemblingChoice;
@@ -55,7 +55,7 @@ public class VIdState {
 	private Map<String, Integer> reverseSymbolTableMapping;
 	private Map<Integer, String> finalSymbolTable;
 	private Map<String, Integer> assemblingOrder;
-	
+
 	private SynchronizingObject synchronizingObject;
 
 	private TimerState timerState;

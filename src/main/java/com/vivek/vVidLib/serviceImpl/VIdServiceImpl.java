@@ -28,7 +28,7 @@
 
 package com.vivek.vVidLib.serviceImpl;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -81,41 +81,39 @@ public class VIdServiceImpl implements VIdService {
 
 			System.out.println("\n\n vIdGenerator = " + vIdGenerator.hashCode() + "==" + vIdGenerator.toString() + "\n"
 					+ "VId from previous is = " + vId);
-			System.out.println("received dto =" + dto.getVIdCountToGenerate() + " for file =" + dto.getSaveIntoFile());
+			System.out.println("received dto =" + dto);
 
 			if (vId != null) {
 				System.out.println(
 						"Prepopulated db-calls in generation-process is : " + vId.getTotalNumberOfDbCallsTillNow());
 			}
 
-			Set<String> set = new HashSet<String>();
+			Set<String> set = new LinkedHashSet<String>();
 
 			for (int i = 0; i < dto.getVIdCountToGenerate(); i++) {
 				if (i % 500 == 0)
 					System.out.println(" processed" + i);
-				
+
 				getVIdWithState(dto);
-				
-				if(set.contains(vId.getVid())) {
+
+				if (set.contains(vId.getVid())) {
 					System.out.println("FATAL ERROR-- duplicate VId during generation in Bulk" + vId);
 					System.exit(1);
 				}
-				
+
 				set.add(vId.getVid());
 
-				if(i==0)
-				{
+				if (i == 0) {
 					System.out.println("Sequencer choice" + vId.getSequencer().getSeqC());
-					System.out.println("shuffling choices - T= " + vId.getTimer().getShufflingChoice() + "S= "
-							+ vId.getSequencer().getShufflingChoice() + "R= " + vId.getRandomizer().getShufflingChoice());
+					System.out.println("shuffling choices -\n T= " + vId.getTimer().getShufflingChoice() + ",\n S= "
+							+ vId.getSequencer().getShufflingChoice() + ",\n R= "
+							+ vId.getRandomizer().getShufflingChoice());
 
 					// System.out.println("assembling choice" + vId.getAssemblingChoice());
 					System.out.println("shuffling choice in assembly" + vId.getShufflingChoiceInAssembly());
 					// System.out.println("assemblingChoice: " + dto.getAssemblingChoice());
 				}
 
-
-				
 			}
 			return set;
 		}

@@ -38,7 +38,11 @@ public class InitializerDto {
 
 	@NotNull
 	@Min(1)
-	public Integer vIdCountToGenerate;
+	private Integer vIdCountToGenerate;
+
+	private int timerPrecision;
+
+	private int initialNumberOfSymbolsInTimer;
 
 	private SequencerChoice sequencerChoice;
 

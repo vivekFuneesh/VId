@@ -50,7 +50,6 @@ import com.vivek.vVidLib.models.Randomizer;
 import com.vivek.vVidLib.models.Sequencer;
 import com.vivek.vVidLib.models.SequencerChoice;
 import com.vivek.vVidLib.models.ShufflingChoice;
-import com.vivek.vVidLib.models.SynchronizingObject;
 import com.vivek.vVidLib.models.Timer;
 import com.vivek.vVidLib.models.VId;
 import com.vivek.vVidLib.utility.VIdUtility;
@@ -198,6 +197,15 @@ public class InitializerAndVerifier {
 	}
 
 	public static void initializeFromDto(VId currVId, InitializerDto dto) {
+
+		if (dto.getTimerPrecision() != Integer.MAX_VALUE) {
+			currVId.getTimer().setPrecision(dto.getTimerPrecision());
+		}
+
+		if (dto.getInitialNumberOfSymbolsInTimer() != 0) {
+			currVId.getTimer().setInitialNumberOfSymbols(dto.getInitialNumberOfSymbolsInTimer());
+		}
+
 		if (dto.getProfilesBasedOnkKey() != null) {
 			currVId.setProfilesBasedOnkKey(dto.getProfilesBasedOnkKey());
 		}
@@ -257,10 +265,10 @@ public class InitializerAndVerifier {
 		if (vId.getTimer().getToBeMixedInAssembly() == null)
 			vId.getTimer().setToBeMixedInAssembly(true);
 
-		if (vId.getAssemblingOrder() == null) {
+		if (vId.getAssemblingOrder() == null) {// default order is TSR
 			Map<String, Integer> assemblingOrder = new HashMap<String, Integer>();
-			assemblingOrder.put(vId.getTimer().getIdentitySymbol(), 2);
-			assemblingOrder.put(vId.getSequencer().getIdentitySymbol(), 1);
+			assemblingOrder.put(vId.getTimer().getIdentitySymbol(), 1);
+			assemblingOrder.put(vId.getSequencer().getIdentitySymbol(), 2);
 			assemblingOrder.put(vId.getRandomizer().getIdentitySymbol(), 3);
 			vId.setAssemblingOrder(assemblingOrder);
 		}
@@ -335,11 +343,13 @@ public class InitializerAndVerifier {
 		}
 		setDefaultCommonFields(timer, vId);
 
-		timer.setPrecision(1);
-
+		if (timer.getPrecision() == Integer.MAX_VALUE) {
+			timer.setPrecision(1);
+		}
 		if (vId.getProfilesBasedOnkKey() == KeyChoice.PROFILES_WITH_KEY) {
 			// if key saving enabled and it's first time, so start timed-counter from 0
-			timer.setInitialNumberOfSymbols(1);
+			if (timer.getInitialNumberOfSymbols() == 0)
+				timer.setInitialNumberOfSymbols(1);
 			// not setting baseTime here as it will be set in generator upon finding
 			// precisedValue as null.
 			timer.setPrecisedValue(null);
