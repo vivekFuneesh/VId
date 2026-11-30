@@ -50,6 +50,8 @@ public class VId {
 
 	private int finalFirstBase;
 
+	private int totalNumberOfDbCallsTillNow;
+
 	// private AssemblingChoice assemblingChoice;
 
 	private ShufflingChoice shufflingChoiceInAssembly;

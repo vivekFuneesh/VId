@@ -104,11 +104,11 @@ public class AdjustorAndUpdator {
 							.multiply(BigInteger.TEN.pow(currTimer.getPrecision())).longValueExact()
 							- currTimer.getActualValue().longValueExact();
 					try {
-						synchronized (currVId.getTimer().getSynchronizingObject()) {
+						synchronized (currVId) {
 //							System.out.println("Waiting for " + waitTime + " milliSeconds");
 							if (waitTime > 0) {
 //								System.out.println("\n--waiting inside adjustUpdate  \n"+ waitTime);
-								currVId.getTimer().getSynchronizingObject().wait(waitTime);
+								currVId.wait(waitTime);
 
 							}
 						}

@@ -22,24 +22,26 @@
 
 package com.vivek.vVidLib.controller;
 
+import java.util.Set;
+
 import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vivek.vVidLib.models.InitializerDto;
-import com.vivek.vVidLib.service.SampleVIdService;
+import com.vivek.vVidLib.service.VIdService;
 
 @RestController
 @RequestMapping("")
 @Validated
-public class SampleVIdController {
+public class VIdController {
 	@Autowired
 	ApplicationContext context;
 
@@ -47,11 +49,15 @@ public class SampleVIdController {
 	ObjectMapper objectMapper;
 
 	@Autowired
-	SampleVIdService sampleVIdService;
+	VIdService sampleVIdService;
 
-	@GetMapping(path = "/getVId")
+	@PostMapping(path = "/getVId")
 	public String getVId(@RequestBody @Valid InitializerDto dto) {
+		return sampleVIdService.getVId(dto);
+	}
 
-		return sampleVIdService.getVId(dto, context, objectMapper);
+	@PostMapping("/getVIdInBulk")
+	public Set<String> getVIdInBulk(@RequestBody @Valid InitializerDto dto) {
+		return sampleVIdService.getVIdInBulk(dto);
 	}
 }

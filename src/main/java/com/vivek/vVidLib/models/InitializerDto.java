@@ -38,7 +38,11 @@ public class InitializerDto {
 
 	@NotNull
 	@Min(1)
-	public Integer vIdCountToGenerate;
+	private Integer vIdCountToGenerate;
+
+	private int timerPrecision;
+
+	private int initialNumberOfSymbolsInTimer;
 
 	private SequencerChoice sequencerChoice;
 
@@ -60,5 +64,4 @@ public class InitializerDto {
 
 	private Map<String, Integer> assemblingOrder;
 
-	private String saveIntoFile;
 }

@@ -33,11 +33,11 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-import org.springframework.web.context.annotation.RequestScope;
+import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mongodb.client.MongoClient;
@@ -49,7 +49,6 @@ import com.vivek.vVidLib.models.RandomizerState;
 import com.vivek.vVidLib.models.Sequencer;
 import com.vivek.vVidLib.models.SequencerState;
 import com.vivek.vVidLib.models.ShufflingChoice;
-import com.vivek.vVidLib.models.SynchronizingObject;
 import com.vivek.vVidLib.models.Timer;
 import com.vivek.vVidLib.models.TimerState;
 import com.vivek.vVidLib.models.VId;
@@ -136,8 +135,7 @@ import com.vivek.vVidLib.utility.VIdUtility;
  * length to determine length increment or (check if required) both!
  */
 
-@Component
-@RequestScope
+@Service
 public class VIdGenerator {
 
 	@Autowired
@@ -152,37 +150,30 @@ public class VIdGenerator {
 	@Autowired(required = false)
 	MongoClient client;
 
-	ModelMapper mm = new ModelMapper();
+	@Autowired
+	ModelMapper mm;
 
-	volatile VIdState state;
+	/**
+	 * TODO: If VId is null (system starting for 1st time or restarting and received dto 
+	 * does not contain any config to load corresponding state, either load a global and
+	 * server-only state or produce keyLess-config VIds.
+	 * */
+	public VId checkAndLoad(VId currentVId, AtomicReference<VIdState> state) {
 
-	volatile VId currentVId;
-
-	private int numberOfDatabaseCalls;
-
-	public int getNumberOfDatabaseCalls() {
-		return this.numberOfDatabaseCalls;
-	}
-
-	public void checkAndLoad() {
-		if(currentVId!=null)
-		{
-			return;
-		}
 		System.out.println("Inside checkAndLoad");
-		state = vIdStateRepo.findAll().stream().findFirst().orElse(null);
+		state.set(vIdStateRepo.findAll().stream().findFirst().orElse(null));
 
-		if (state != null) {
+		if (state.get() != null) {
 			/*
 			 * TODO: Check for clock backward drift first. HandleBackwardClockDrift();
 			 *
 			 */
 
-//			System.out.println("Loading form DB--");
-			currentVId = mm.map(state, VId.class);
-			currentVId.setTimer(mm.map(state.getTimerState(), Timer.class));
-			currentVId.setSequencer(mm.map(state.getSequencerState(), Sequencer.class));
-			currentVId.setRandomizer(mm.map(state.getRandomizerState(), Randomizer.class));
+			System.out.println("Loading form DB--");
+			currentVId = mm.map(state.get(), VId.class);
+			currentVId.setTimer(mm.map(state.get().getTimerState(), Timer.class));
+			currentVId.setSequencer(mm.map(state.get().getSequencerState(), Sequencer.class));
+			currentVId.setRandomizer(mm.map(state.get().getRandomizerState(), Randomizer.class));
 
 			VIdUtility.validate(currentVId,
 					Arrays.asList(currentVId.getTimer(), currentVId.getSequencer(), currentVId.getRandomizer()));
@@ -193,12 +184,10 @@ public class VIdGenerator {
 //					"\nsequencer="+currentVId.getSequencer().getIdentitySymbol()+
 //					"\nrandomizer="+currentVId.getRandomizer().getIdentitySymbol());
 //			 putting default value for the time being..
-			SynchronizingObject synchronizingObject = new SynchronizingObject();
-			synchronizingObject.setId("default-ID");
-			currentVId.getTimer().setSynchronizingObject(synchronizingObject);
 
 			waitBeforeProceeding(currentVId);
 		}
+		return currentVId;
 	}
 
 	// In short, wait for timer.getPrecision() ms only.
@@ -218,8 +207,8 @@ public class VIdGenerator {
 		if (waitTime > 0) {
 			System.out.println("Waiting Time  after loader: in ms = " + waitTime);
 			try {
-				synchronized (currVId.getTimer().getSynchronizingObject()) {
-					currVId.getTimer().getSynchronizingObject().wait(waitTime);
+				synchronized (currVId) {
+					currVId.wait(waitTime);
 				}
 			} catch (InterruptedException e) {
 				// TODO Auto-generated catch block
@@ -229,26 +218,46 @@ public class VIdGenerator {
 		}
 	}
 
-	public VId getNext(InitializerDto dto) {
+	public VId getNext(InitializerDto dto, VId currentVId, AtomicReference<VIdState> state) {
 		VId oldVId = currentVId;
-		currentVId = getNext(oldVId, dto);
+		currentVId = processNext(oldVId, dto);
 
+		/**
+		 * Application restarts (oldVId null) and db not present
+		 * Application restarts (oldVId null) and db present
+		 * Application in mid (oldVId NOT null) and db present
+		 * Application in mid (oldVId NOT null) and db not present --> throw exception as db was hacked.
+		 * */
 		if (dto.getProfilesBasedOnkKey() == KeyChoice.PROFILES_WITH_KEY
 				&& (oldVId == null || currentVId.getVid().length() > oldVId.getVid().length())) {
+
+//			System.out.println("DB SAVE condition trigered: "+ oldVId+"\n"
+//					+ currentVId+"\n"
+//					+oldVId);
+
+			if (oldVId != null & state.get() == null) {
+				throw new RuntimeException("FATAL, DB HACKED!");
+			}
+
+			currentVId.setTotalNumberOfDbCallsTillNow(currentVId.getTotalNumberOfDbCallsTillNow() + 1);
+
 			VIdState newState = mm.map(currentVId, VIdState.class);
 
-			if (oldVId != null) {
-				newState.set_id(state.get_id());
+			// db present in checkAndLoad()
+			if (state.get() != null) {
+				newState.set_id(state.get().get_id());
 			}
 
 			newState.setTimerState(mm.map(currentVId.getTimer(), TimerState.class));
 			newState.setSequencerState(mm.map(currentVId.getSequencer(), SequencerState.class));
 			newState.setRandomizerState(mm.map(currentVId.getRandomizer(), RandomizerState.class));
 
-			numberOfDatabaseCalls++;
-			System.out.println("Calling DB-" + numberOfDatabaseCalls);
+			System.out.println("Calling DB-" + currentVId.getTotalNumberOfDbCallsTillNow());
 
-			state = vIdStateRepo.save(newState);
+//			System.out.println("oldVid id null ->"+(oldVId==null)+" lengths old, new "+
+//					currentVId.getVid().length() +", "+ (oldVId!=null?oldVId.getVid().length():0));
+
+			state.set(vIdStateRepo.save(newState));
 
 		}
 		// System.out.println("After db call : "+ numberOfDatabaseCalls);
@@ -265,7 +274,7 @@ public class VIdGenerator {
 	 * if oldVId is null-> defaultInitialize currVId else load(deep-copy into
 	 * currVId) and process currVId.
 	 */
-	public VId getNext(VId oldVId, InitializerDto dto) {
+	public VId processNext(VId oldVId, InitializerDto dto) {
 
 		VId currVId;
 

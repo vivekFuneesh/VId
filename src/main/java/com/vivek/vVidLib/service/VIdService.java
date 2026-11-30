@@ -1,9 +1,3 @@
-/*
-*     TO CORPORATE ARCHITECTS, ENGINEERING TEAMS, AND INDEPENDENT RE-IMPLEMENTORS: <br>
-*   ⚠️Read Legal And Commercial Compliance Notice from link below⚠️ <br>
-*     https://github.com/vivekFuneesh/VId/blob/master/Legal%20and%20Commercial%20Compliance%20Notice.md
-*/
-
 /**
  * VVId (VId), Vivek's Id or Vivek's virtual Id is a technique  or algorithm to generate 
  * unique, random, trackless & storageless(no storage is required to keep track of them) IDs (strings, numbers, symbols etc.).
@@ -26,13 +20,21 @@
  *     vivek.funeesh@gmail.com 
  * */
 
-package com.vivek.vVidLib.serviceImpl;
+package com.vivek.vVidLib.service;
 
-import org.springframework.stereotype.Component;
+import java.util.Set;
 
-import com.vivek.vVidLib.service.SampleVIdService;
+import javax.validation.Valid;
 
-@Component
-public class SampleVIdServiceImpl implements SampleVIdService {
+import org.springframework.validation.annotation.Validated;
+
+import com.vivek.vVidLib.models.InitializerDto;
+
+@Validated
+public interface VIdService {
+
+	String getVId(@Valid InitializerDto dto);
+
+	Set<String> getVIdInBulk(@Valid InitializerDto dto);
 
 }

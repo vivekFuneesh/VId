@@ -232,22 +232,22 @@ public class Assembler {
 
 				result = new String(VIdUtility.lsbOverMsbMixer(new char[result.length()], result));
 
-			} else if (count == 1) {// edge case, though validation api should filter this out.
+			} else if (count == 1) {
 				result = allParts.stream().filter(part -> part.getToBeMixedInAssembly()).map(part -> {
 					lowestOrderInMixed.set(vId.getAssemblingOrder().get(part.getIdentitySymbol()));
 					String str = part.getRemappedValueInBitsToVIdSymbolTableInAssembly();
 					return new String(VIdUtility.lsbOverMsbMixer(new char[str.length()], str));
-				}).findFirst().get();
+				}).findFirst().get();// only 1 part so no collecting //collect(Collectors.joining());
 
 			}
 
 			result = Stream
 					.concat(allParts.stream().filter(part -> !part.getToBeMixedInAssembly())
-							.map(part -> List.of(part.getRemappedValueInBitsToVIdSymbolTableInAssembly(),
+							.map(part -> new SimpleImmutableEntry<>(
+									part.getRemappedValueInBitsToVIdSymbolTableInAssembly(),
 									vId.getAssemblingOrder().get(part.getIdentitySymbol()).intValue())),
-							Stream.of(List.of(result, lowestOrderInMixed.get())))
-					.sorted((a, b) -> (Integer) a.get(1) - (Integer) b.get(1)).map(x -> (String) x.get(0))
-					.collect(Collectors.joining());
+							Stream.of(new SimpleImmutableEntry<>(result, lowestOrderInMixed.get())))
+					.sorted((a, b) -> a.getValue() - b.getValue()).map(x -> x.getKey()).collect(Collectors.joining());
 
 			break;
 

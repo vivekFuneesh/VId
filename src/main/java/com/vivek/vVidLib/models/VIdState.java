@@ -46,6 +46,8 @@ public class VIdState {
 	private int finalSecondBase;
 	private int finalFirstBase;
 
+	private int totalNumberOfDbCallsTillNow;
+
 	// private AssemblingChoice assemblingChoice;
 	private ShufflingChoice shufflingChoiceInAssembly;
 	private KeyChoice profilesBasedOnkKey;
@@ -53,6 +55,8 @@ public class VIdState {
 	private Map<String, Integer> reverseSymbolTableMapping;
 	private Map<Integer, String> finalSymbolTable;
 	private Map<String, Integer> assemblingOrder;
+
+	private SynchronizingObject synchronizingObject;
 
 	private TimerState timerState;
 

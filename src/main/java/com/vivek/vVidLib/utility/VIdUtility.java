@@ -382,11 +382,21 @@ public class VIdUtility {
 
 	}
 
+	/**
+	 * TODO: in keyless configs - FIXED_POSITIONS (Shuffling choice in Assembly) timer can be 
+	 * placed in specific-and-fixed positions in assembly (hardcoded) or it can be 
+	 * distributed over rest of the components like radomizer by setting mixing choice as true.
+	 * 
+	 * If rest of the components are allowed to have random place mappings in assembly then
+	 * their mappings would need to be maintained if server crashes or until length changes but
+	 * that is not what key-less-config is about.
+	 * 
+	 * 
+	 * */
 	public static void validateDto(InitializerDto dto) {
-		if (dto.getProfilesBasedOnkKey() == null) {
-			throw new RuntimeException("keychoice not set");
-		}
+
 		if (dto.getProfilesBasedOnkKey() == KeyChoice.PROFILES_WITHOUT_KEY) {
+
 			if (dto.getShufflingChoiceInAssembly() != ShufflingChoice.FIXED_POSITIONS
 					|| dto.getTimerShufflingChoice() != ShufflingChoice.FIXED_POSITIONS
 					|| dto.getSequencerChoice() == SequencerChoice.FAST) {

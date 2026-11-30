@@ -49,13 +49,4 @@ public class Timer extends CommonFields {
 	// (currTIme-baseTIme)/(10^precision).
 	private BigInteger baseTime;
 
-	/**
-	 * can be passed as an account's session(if deployed on a server where nextId
-	 * request is user-specific) or any particular object that will be shared across
-	 * multiple threads/accounts/sessions for getting next VId. Eg. session object
-	 * for user-specific(as mentioned before), application-context for
-	 * context-specific environment (where it's deployed on a server but nextId is
-	 * required by anyone so a sync would be required for all requests.
-	 */
-	private SynchronizingObject synchronizingObject;
 }
